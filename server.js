@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { connectDB } from './db.js';
+import { ObjectId } from 'mongodb';
 
 dotenv.config();
 
@@ -77,6 +78,46 @@ app.get('/lessons', async (req, res) => {
     res.status(500).json({ error: 'Failed to get lessons' });
   }
 });
+
+//POST /orders
+app.post('/orders', async (req, res) => {
+  try {
+    const db = await connectDB();
+    const orders = db.collection('orders');
+    const lessons = db.collection('lessons');
+
+    const { name, phone, items } = req.body;
+
+    
+    if (!/^[A-Za-z\s]+$/.test(name || '')) {
+      return res.status(400).json({ error: 'Invalid name. Only letters allowed.' });
+    }
+    if (!/^[0-9]+$/.test(phone || '')) {
+      return res.status(400).json({ error: 'Invalid phone. Only numbers allowed.' });
+    }
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: 'No lessons in order.' });
+    }
+
+    // create order doc
+    const order = { name, phone, items, createdAt: new Date() };
+    const result = await orders.insertOne(order);
+
+    // reduce spaces for each lesson
+    for (const item of items) {
+      await lessons.updateOne(
+        { _id: item._id ? new ObjectId(item._id) : item.id },
+        { $inc: { spaces: -item.qty } }
+      );
+    }
+
+    res.json({ ok: true, insertedId: result.insertedId });
+  } catch (err) {
+    console.error('Order error:', err.message);
+    res.status(500).json({ error: 'Failed to save order' });
+  }
+});
+
 
 
 app.use((_req, res) => {
