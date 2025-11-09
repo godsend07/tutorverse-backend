@@ -65,6 +65,20 @@ app.post('/seed', async (req, res) => {
   }
 });
 
+// GET /lessons
+app.get('/lessons', async (req, res) => {
+  try {
+    const db = await connectDB();
+    const lessons = db.collection('lessons');
+    const data = await lessons.find({}).toArray();
+    res.json(data);
+  } catch (err) {
+    console.error('Get lessons error:', err.message);
+    res.status(500).json({ error: 'Failed to get lessons' });
+  }
+});
+
+
 app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
