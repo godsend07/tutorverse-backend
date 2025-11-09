@@ -35,11 +35,9 @@ app.get('/health', (_req, res) => {
 app.get('/', (_req, res) => {
   res.json({ ok: true, service: 'TutorVerse API', try: ['/health', '/images/<file>'] });
 });
-app.use((_req, res) => {
-  res.status(404).json({ error: 'Route not found' });
-});
 
-//SEED ROUTE 
+
+//SEED ROUTE
 app.post('/seed', async (req, res) => {
   try {
     const db = await connectDB();
@@ -65,6 +63,10 @@ app.post('/seed', async (req, res) => {
     console.error('Seed error:', err.message);
     res.status(500).json({ error: 'Failed to seed lessons' });
   }
+});
+
+app.use((_req, res) => {
+  res.status(404).json({ error: 'Route not found' });
 });
 
 
