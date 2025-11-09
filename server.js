@@ -118,6 +118,37 @@ app.post('/orders', async (req, res) => {
   }
 });
 
+//PUT /lessons
+app.put('/lessons/:id', async (req, res) => {
+  try {
+    const db = await connectDB();
+    const lessons = db.collection('lessons');
+
+    const lessonId = req.params.id;
+    const updates = req.body;
+
+    // Validate ID format
+    if (!ObjectId.isValid(lessonId)) {
+      return res.status(400).json({ error: 'Invalid lesson ID format' });
+    }
+
+    const result = await lessons.updateOne(
+      { _id: new ObjectId(lessonId) },
+      { $set: updates }
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ error: 'Lesson not found' });
+    }
+
+    res.json({ ok: true, updated: result.modifiedCount });
+  } catch (err) {
+    console.error('Update lesson error:', err.message);
+    res.status(500).json({ error: 'Failed to update lesson' });
+  }
+});
+
+
 
 
 app.use((_req, res) => {
