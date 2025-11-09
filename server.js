@@ -148,6 +148,36 @@ app.put('/lessons/:id', async (req, res) => {
   }
 });
 
+//GET /search
+app.get('/search', async (req, res) => {
+  try {
+    const db = await connectDB();
+    const lessons = db.collection('lessons');
+    const query = (req.query.q || '').trim();
+
+    // if query empty,return
+    if (!query) {
+      const all = await lessons.find({}).toArray();
+      return res.json(all);
+    }
+
+    // make case-insensitive regex search across fields
+    const regex = new RegExp(query, 'i');
+    const results = await lessons.find({
+      $or: [
+        { topic: regex },
+        { location: regex },
+        { price: { $regex: query } },
+        { spaces: { $regex: query } }
+      ]
+    }).toArray();
+
+    res.json(results);
+  } catch (err) {
+    console.error('Search error:', err.message);
+    res.status(500).json({ error: 'Search failed' });
+  }
+});
 
 
 
