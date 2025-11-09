@@ -39,6 +39,35 @@ app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
+//SEED ROUTE 
+app.post('/seed', async (req, res) => {
+  try {
+    const db = await connectDB();
+    const lessons = db.collection('lessons');
+
+    // sample 10 lessons (same as frontend)
+    const data = [
+      { topic: 'Guitar Basics', location: 'Hendon', price: 55, spaces: 5, icon: 'fa-guitar' },
+      { topic: 'French Language', location: 'Colindale', price: 60, spaces: 5, icon: 'fa-language' },
+      { topic: 'Creative Writing', location: 'Brent Cross', price: 50, spaces: 5, icon: 'fa-pen-nib' },
+      { topic: 'Basketball Coaching', location: 'Golders Green', price: 45, spaces: 5, icon: 'fa-basketball-ball' },
+      { topic: 'Robotics Club', location: 'Camden', price: 75, spaces: 5, icon: 'fa-robot' },
+      { topic: 'Painting Workshop', location: 'Kilburn', price: 40, spaces: 5, icon: 'fa-paint-brush' },
+      { topic: 'Cooking Class', location: 'Wembley', price: 65, spaces: 5, icon: 'fa-utensils' },
+      { topic: 'Photography 101', location: 'Euston', price: 70, spaces: 5, icon: 'fa-camera' },
+      { topic: 'Drama & Acting', location: 'Barnet', price: 50, spaces: 5, icon: 'fa-theater-masks' },
+      { topic: 'Football Skills', location: 'Edgware', price: 45, spaces: 5, icon: 'fa-futbol' }
+    ];
+
+    const result = await lessons.insertMany(data);
+    res.json({ inserted: result.insertedCount });
+  } catch (err) {
+    console.error('Seed error:', err.message);
+    res.status(500).json({ error: 'Failed to seed lessons' });
+  }
+});
+
+
 // connect to Mongo first, then start server
 const PORT = process.env.PORT || 8080;
 
