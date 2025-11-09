@@ -17,3 +17,11 @@ This is the backend for TutorVerse (CST3144).
 - PUT /lessons/:id
 - GET /search?q=
 - POST /seed (dev only)
+
+
+## How to run
+1. cd ExpressApp
+2. npm install
+3. create .env (see .env.example)
+4. npm start
+

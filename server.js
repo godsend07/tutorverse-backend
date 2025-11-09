@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { connectDB } from './db.js';
 import { ObjectId } from 'mongodb';
+import cors from 'cors';
 
 dotenv.config();
 
@@ -12,6 +13,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 app.use(express.json());
+app.use(cors());
 
 // simple logger
 app.use((req, res, next) => {
